@@ -1,0 +1,6 @@
+{
+  "name": "Karya Agent",
+  "description": "A real-time AI agent workspace powered by server-side Gemini API with live Google Search grounding, URL reading, weather, currency conversion, Wikipedia, and custom tools.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
