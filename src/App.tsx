@@ -362,8 +362,29 @@ export default function App() {
       });
 
       if (!response.ok || !response.body) {
+        const contentType = (response.headers.get('content-type') || '').toLowerCase();
         const text = await response.text().catch(() => '');
-        throw new Error(text || `Server returned HTTP ${response.status}`);
+        const looksLikeHtml =
+          contentType.includes('text/html') || /^\s*<!doctype|^\s*<html/i.test(text);
+
+        if (looksLikeHtml) {
+          throw new Error(
+            response.status === 404
+              ? 'Agent API endpoint not found (404). Make sure your backend (/api/agent/run) is deployed on this host.'
+              : `Server returned an unexpected HTML error page (HTTP ${response.status}).`
+          );
+        }
+
+        let parsedMessage = '';
+        if (text) {
+          try {
+            const json = JSON.parse(text) as { error?: string; message?: string };
+            parsedMessage = json.error || json.message || '';
+          } catch {
+            parsedMessage = text.slice(0, 240);
+          }
+        }
+        throw new Error(parsedMessage || `Server returned HTTP ${response.status}`);
       }
 
       const reader = response.body.getReader();
