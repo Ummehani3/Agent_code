@@ -8,7 +8,7 @@ export function getGeminiClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY?.trim() ?? '';
   if (!apiKey) {
     throw new Error(
-      'GEMINI_API_KEY is not configured. Please add your Gemini API key in Settings > Secrets and try again.'
+      'GEMINI_API_KEY is not configured. Add GEMINI_API_KEY to your environment variables (Vercel Project Settings > Environment Variables, or Settings > Secrets / local .env) and try again.'
     );
   }
   if (!cachedClient || cachedKey !== apiKey) {
@@ -97,14 +97,14 @@ export function formatGeminiError(err: unknown): string {
   }
   if (lower.includes('api_key_invalid') || lower.includes('api key not valid') || raw.includes('400')) {
     if (lower.includes('key') || lower.includes('invalid_argument')) {
-      return 'Your Gemini API key appears invalid or rejected. Please verify GEMINI_API_KEY in Settings > Secrets.';
+      return 'Your Gemini API key appears invalid or rejected. Please verify GEMINI_API_KEY in your environment variables (Vercel Project Settings > Environment Variables or Settings > Secrets).';
     }
   }
   if (lower.includes('permission_denied') || raw.includes('403')) {
-    return 'Access denied by the Gemini API (403). Please check your API key permissions in Settings > Secrets.';
+    return 'Access denied by the Gemini API (403). Please check your API key permissions in your environment variables (Vercel Project Settings > Environment Variables or Settings > Secrets).';
   }
   if (lower.includes('resource_exhausted') || raw.includes('429')) {
-    return 'Rate limit or quota reached (429). Wait a moment and retry, or check your billing-enabled API key in Settings > Secrets.';
+    return 'Rate limit or quota reached (429). Wait a moment and retry, or check your API key quota in your environment variables (Vercel Project Settings > Environment Variables or Settings > Secrets).';
   }
   if (lower.includes('not_found') || raw.includes('404')) {
     return 'The requested Gemini model endpoint was not found (404). Please try again shortly.';
